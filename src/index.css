@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap');
+@import 'tailwindcss';
+
+/* Copied from gtw-web-app/src/index.css (v2 tokens) so both apps look the same. */
+@theme {
+  --color-secondary: #080808;
+  --color-alt-primary: #b78a00;
+  --color-primary-dark: #ffd144;
+
+  --color-v2-golden-100: #fbf0ca;
+  --color-v2-golden-200: #f7e190;
+  --color-v2-golden-300: #f2c94c;
+  --color-v2-neutral-400: #a3a3a3;
+  --color-v2-border-200: #ebebf0;
+  --color-v2-border-300: #d1d2db;
+  --color-v2-text-subtitle: #535353;
+  --color-v2-auth-bg: #f7f4ee;
+  --color-v2-input-label: #272727;
+  --color-v2-input-color: #131313;
+  --color-v2-button-disabled-text: #b29a69;
+  --color-v2-bg-dashboard: #fafafa;
+  --color-v2-sidebar-bg: #1a170d;
+  --color-v2-error-red: #d70015;
+  --color-v2-success-green: #248a3d;
+
+  --font-inter: 'Inter', sans-serif;
+  --radius-base: 24px;
+  --shadow-cardShadow: 0px 4px 24px 0px #aeaeae40;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-v2-bg-dashboard);
+  color: var(--color-secondary);
+  font-family: var(--font-inter);
+}
+
+button {
+  cursor: pointer;
+}
