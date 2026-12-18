@@ -6,7 +6,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="min-h-full bg-v2-auth-bg font-inter">
       <header className="bg-white border-b border-v2-border-200">
         <div className="flex justify-center items-center h-16">
-          <Logo parentClassName="mb-0" className="h-8 w-auto" />
+          <Logo parentClassName="mb-0!" className="w-auto! h-10" />
         </div>
       </header>
       <main className="flex justify-center px-6 py-10 md:py-16">

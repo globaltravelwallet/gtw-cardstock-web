@@ -55,8 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <aside className="bg-v2-sidebar-bg text-white flex flex-col h-full w-64">
       <div className="flex items-center justify-between px-4 py-4">
-        {/* Same treatment as gtw-web-app's dark sidebar. */}
-        <Logo parentClassName="mb-0!" className="w-auto! h-7 brightness-0 invert" />
+        <Logo variant="white" parentClassName="mb-0!" className="w-auto! h-8" />
         <button aria-label="Close menu" className="md:hidden w-9 h-9 rounded-full bg-white/10 flex items-center justify-center" onClick={() => setOpen(false)}>
           <X className="w-4 h-4" />
         </button>
@@ -79,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button aria-label="Open menu" onClick={() => setOpen(true)}>
           <Menu className="w-6 h-6" />
         </button>
-        <Logo parentClassName="mb-0" className="h-6 w-auto" />
+        <Logo parentClassName="mb-0!" className="w-auto! h-7" />
         <span className="w-6" />
       </header>
       <div className="hidden md:block shrink-0">{sidebar}</div>
