@@ -1,10 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { Logo } from '@/components/ui/Logo';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { getSession } from '@/lib/session';
+import { homeFor } from '@/lib/roles';
 
 export const Route = createFileRoute('/')({
-  component: () => (
-    <div className="min-h-full bg-v2-auth-bg flex items-center justify-center">
-      <Logo />
-    </div>
-  ),
+  beforeLoad: () => {
+    const session = getSession();
+    throw redirect({ to: session ? homeFor(session.user.role) : '/login' });
+  },
 });

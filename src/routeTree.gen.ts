@@ -10,33 +10,162 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as AppStaffRouteImport } from './routes/_app/_staff'
+import { Route as AppHqRouteImport } from './routes/_app/hq'
+import { Route as AppOpsRouteImport } from './routes/_app/ops'
+import { Route as AppStaffHomeRouteImport } from './routes/_app/_staff/home'
+import { Route as AppHqShipmentsRouteImport } from './routes/_app/hq/shipments'
+import { Route as AppOpsIndexRouteImport } from './routes/_app/ops/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppStaffRoute = AppStaffRouteImport.update({
+  id: '/_staff',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHqRoute = AppHqRouteImport.update({
+  id: '/hq',
+  path: '/hq',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOpsRoute = AppOpsRouteImport.update({
+  id: '/ops',
+  path: '/ops',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffHomeRoute = AppStaffHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppStaffRoute,
+} as any)
+const AppHqShipmentsRoute = AppHqShipmentsRouteImport.update({
+  id: '/shipments',
+  path: '/shipments',
+  getParentRoute: () => AppHqRoute,
+} as any)
+const AppOpsIndexRoute = AppOpsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppOpsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
+  '/verify': typeof VerifyRoute
+  '/hq': typeof AppHqRouteWithChildren
+  '/ops': typeof AppOpsRouteWithChildren
+  '/home': typeof AppStaffHomeRoute
+  '/hq/shipments': typeof AppHqShipmentsRoute
+  '/ops/': typeof AppOpsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
+  '/verify': typeof VerifyRoute
+  '/hq': typeof AppHqRouteWithChildren
+  '/home': typeof AppStaffHomeRoute
+  '/hq/shipments': typeof AppHqShipmentsRoute
+  '/ops': typeof AppOpsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
+  '/verify': typeof VerifyRoute
+  '/_app/_staff': typeof AppStaffRouteWithChildren
+  '/_app/hq': typeof AppHqRouteWithChildren
+  '/_app/ops': typeof AppOpsRouteWithChildren
+  '/_app/_staff/home': typeof AppStaffHomeRoute
+  '/_app/hq/shipments': typeof AppHqShipmentsRoute
+  '/_app/ops/': typeof AppOpsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/set-password'
+    | '/verify'
+    | '/hq'
+    | '/ops'
+    | '/home'
+    | '/hq/shipments'
+    | '/ops/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/set-password'
+    | '/verify'
+    | '/hq'
+    | '/home'
+    | '/hq/shipments'
+    | '/ops'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/forgot-password'
+    | '/login'
+    | '/set-password'
+    | '/verify'
+    | '/_app/_staff'
+    | '/_app/hq'
+    | '/_app/ops'
+    | '/_app/_staff/home'
+    | '/_app/hq/shipments'
+    | '/_app/ops/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  SetPasswordRoute: typeof SetPasswordRoute
+  VerifyRoute: typeof VerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +177,140 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/_staff': {
+      id: '/_app/_staff'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppStaffRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hq': {
+      id: '/_app/hq'
+      path: '/hq'
+      fullPath: '/hq'
+      preLoaderRoute: typeof AppHqRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ops': {
+      id: '/_app/ops'
+      path: '/ops'
+      fullPath: '/ops'
+      preLoaderRoute: typeof AppOpsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/_staff/home': {
+      id: '/_app/_staff/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppStaffHomeRouteImport
+      parentRoute: typeof AppStaffRoute
+    }
+    '/_app/hq/shipments': {
+      id: '/_app/hq/shipments'
+      path: '/shipments'
+      fullPath: '/hq/shipments'
+      preLoaderRoute: typeof AppHqShipmentsRouteImport
+      parentRoute: typeof AppHqRoute
+    }
+    '/_app/ops/': {
+      id: '/_app/ops/'
+      path: '/'
+      fullPath: '/ops/'
+      preLoaderRoute: typeof AppOpsIndexRouteImport
+      parentRoute: typeof AppOpsRoute
+    }
   }
 }
 
+interface AppStaffRouteChildren {
+  AppStaffHomeRoute: typeof AppStaffHomeRoute
+}
+
+const AppStaffRouteChildren: AppStaffRouteChildren = {
+  AppStaffHomeRoute: AppStaffHomeRoute,
+}
+
+const AppStaffRouteWithChildren = AppStaffRoute._addFileChildren(
+  AppStaffRouteChildren,
+)
+
+interface AppHqRouteChildren {
+  AppHqShipmentsRoute: typeof AppHqShipmentsRoute
+}
+
+const AppHqRouteChildren: AppHqRouteChildren = {
+  AppHqShipmentsRoute: AppHqShipmentsRoute,
+}
+
+const AppHqRouteWithChildren = AppHqRoute._addFileChildren(AppHqRouteChildren)
+
+interface AppOpsRouteChildren {
+  AppOpsIndexRoute: typeof AppOpsIndexRoute
+}
+
+const AppOpsRouteChildren: AppOpsRouteChildren = {
+  AppOpsIndexRoute: AppOpsIndexRoute,
+}
+
+const AppOpsRouteWithChildren =
+  AppOpsRoute._addFileChildren(AppOpsRouteChildren)
+
+interface AppRouteChildren {
+  AppStaffRoute: typeof AppStaffRouteWithChildren
+  AppHqRoute: typeof AppHqRouteWithChildren
+  AppOpsRoute: typeof AppOpsRouteWithChildren
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppStaffRoute: AppStaffRouteWithChildren,
+  AppHqRoute: AppHqRouteWithChildren,
+  AppOpsRoute: AppOpsRouteWithChildren,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
+  SetPasswordRoute: SetPasswordRoute,
+  VerifyRoute: VerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

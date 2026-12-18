@@ -2,6 +2,8 @@ import type { PublicPortalUser, Session } from './types';
 
 const SESSION_KEY = 'cardstock.session';
 const DEVICE_KEY = 'cardstock.device';
+/** sessionStorage key for the pending OTP challenge between /login and /verify. */
+export const CHALLENGE_KEY = 'cardstock.challenge';
 const SESSION_MS = 12 * 60 * 60 * 1000 - 60_000; // a minute under the server's 12 h
 
 export interface StoredSession {
