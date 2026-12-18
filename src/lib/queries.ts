@@ -193,3 +193,33 @@ export const useImportShipments = () =>
     (b: { csv: string; dispatchedAt: string }) => call<{ shipments: string[] }>(api.post('/shipments/import', b)),
     shipmentKeys
   );
+
+export const useUpdateBatch = () =>
+  useAction(
+    ({ id, ...b }: { id: number; quantity?: number; locationId?: number }) => call<T.BatchView>(api.patch(`/batches/${id}`, b)),
+    [['batches'], ['orders']]
+  );
+
+export const useResolveDiscrepancy = () =>
+  useAction(
+    ({ id, resolution }: { id: number; resolution: string }) =>
+      call<T.BatchView>(api.post(`/batches/${id}/resolve-discrepancy`, { resolution })),
+    [['batches'], ['alerts'], ['ops-overview']]
+  );
+
+export const useImportCards = () =>
+  useAction(
+    ({ id, ...b }: { id: number; csv: string; currency: string; brand?: string }) =>
+      call<{ added: number; duplicates: string[] }>(api.post(`/batches/${id}/cards`, b)),
+    []
+  );
+
+export const useAlerts = (f: { status?: T.AlertStatus; type?: T.AlertType; page?: number }) =>
+  useQuery({
+    queryKey: ['alerts', f],
+    queryFn: () => call<T.Paged<T.AlertView>>(api.get('/alerts', { params: f })),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAcknowledgeAlert = () =>
+  useAction((id: number) => call<T.AlertView>(api.post(`/alerts/${id}/acknowledge`)), [['alerts'], ['ops-overview']]);
