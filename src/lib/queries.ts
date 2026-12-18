@@ -135,3 +135,61 @@ export const useUpdateUser = () =>
   );
 
 export const useResendInvite = () => useAction((id: number) => call<null>(api.post(`/users/${id}/resend-invite`)), [['users']]);
+
+// ---- ops: orders, shipments, batches
+export const useOrders = (page: number) =>
+  useQuery({
+    queryKey: ['orders', page],
+    queryFn: () => call<T.Paged<T.OrderView>>(api.get('/orders', { params: { page } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const draftFromAlerts = (alertIds: number[]) => call<T.OrderDraft>(api.post('/orders/from-alerts', { alertIds }));
+
+export const useCreateOrder = () =>
+  useAction(
+    (b: { allocations: { locationId: number; quantity: number }[]; notes?: string; alertIds?: number[] }) =>
+      call<T.OrderView>(api.post('/orders', b)),
+    [['orders'], ['batches'], ['alerts'], ['ops-overview'], ['locations-overview']]
+  );
+
+export interface BatchFilter {
+  status?: T.BatchStatus;
+  discrepancy?: boolean;
+  locationId?: number;
+  page?: number;
+  limit?: number;
+}
+
+export const useBatches = (f: BatchFilter) =>
+  useQuery({
+    queryKey: ['batches', f],
+    queryFn: () =>
+      call<T.Paged<T.BatchView>>(
+        api.get('/batches', {
+          params: {
+            status: f.status,
+            locationId: f.locationId,
+            page: f.page,
+            limit: f.limit,
+            discrepancy: f.discrepancy ? 'true' : undefined,
+          },
+        })
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+const shipmentKeys = [['shipments'], ['batches'], ['orders'], ['ops-overview'], ['locations-overview']];
+
+export const useDispatch = () =>
+  useAction(
+    (b: { shipmentNumber: string; carrier?: string; trackingRef?: string; dispatchedAt: string; batchNumbers: string[] }) =>
+      call<T.ShipmentDetailView>(api.post('/shipments', b)),
+    shipmentKeys
+  );
+
+export const useImportShipments = () =>
+  useAction(
+    (b: { csv: string; dispatchedAt: string }) => call<{ shipments: string[] }>(api.post('/shipments/import', b)),
+    shipmentKeys
+  );
