@@ -22,6 +22,8 @@ import { Route as AppStaffConfirmRouteImport } from './routes/_app/_staff/confir
 import { Route as AppStaffEodRouteImport } from './routes/_app/_staff/eod'
 import { Route as AppStaffHistoryRouteImport } from './routes/_app/_staff/history'
 import { Route as AppStaffHomeRouteImport } from './routes/_app/_staff/home'
+import { Route as AppHqCheckInRouteImport } from './routes/_app/hq/check-in'
+import { Route as AppHqLocationsRouteImport } from './routes/_app/hq/locations'
 import { Route as AppHqShipmentsRouteImport } from './routes/_app/hq/shipments'
 import { Route as AppOpsIndexRouteImport } from './routes/_app/ops/index'
 
@@ -88,6 +90,16 @@ const AppStaffHomeRoute = AppStaffHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppStaffRoute,
 } as any)
+const AppHqCheckInRoute = AppHqCheckInRouteImport.update({
+  id: '/check-in',
+  path: '/check-in',
+  getParentRoute: () => AppHqRoute,
+} as any)
+const AppHqLocationsRoute = AppHqLocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => AppHqRoute,
+} as any)
 const AppHqShipmentsRoute = AppHqShipmentsRouteImport.update({
   id: '/shipments',
   path: '/shipments',
@@ -111,6 +123,8 @@ export interface FileRoutesByFullPath {
   '/eod': typeof AppStaffEodRoute
   '/history': typeof AppStaffHistoryRoute
   '/home': typeof AppStaffHomeRoute
+  '/hq/check-in': typeof AppHqCheckInRoute
+  '/hq/locations': typeof AppHqLocationsRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
   '/ops/': typeof AppOpsIndexRoute
 }
@@ -125,6 +139,8 @@ export interface FileRoutesByTo {
   '/eod': typeof AppStaffEodRoute
   '/history': typeof AppStaffHistoryRoute
   '/home': typeof AppStaffHomeRoute
+  '/hq/check-in': typeof AppHqCheckInRoute
+  '/hq/locations': typeof AppHqLocationsRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
   '/ops': typeof AppOpsIndexRoute
 }
@@ -143,6 +159,8 @@ export interface FileRoutesById {
   '/_app/_staff/eod': typeof AppStaffEodRoute
   '/_app/_staff/history': typeof AppStaffHistoryRoute
   '/_app/_staff/home': typeof AppStaffHomeRoute
+  '/_app/hq/check-in': typeof AppHqCheckInRoute
+  '/_app/hq/locations': typeof AppHqLocationsRoute
   '/_app/hq/shipments': typeof AppHqShipmentsRoute
   '/_app/ops/': typeof AppOpsIndexRoute
 }
@@ -160,6 +178,8 @@ export interface FileRouteTypes {
     | '/eod'
     | '/history'
     | '/home'
+    | '/hq/check-in'
+    | '/hq/locations'
     | '/hq/shipments'
     | '/ops/'
   fileRoutesByTo: FileRoutesByTo
@@ -174,6 +194,8 @@ export interface FileRouteTypes {
     | '/eod'
     | '/history'
     | '/home'
+    | '/hq/check-in'
+    | '/hq/locations'
     | '/hq/shipments'
     | '/ops'
   id:
@@ -191,6 +213,8 @@ export interface FileRouteTypes {
     | '/_app/_staff/eod'
     | '/_app/_staff/history'
     | '/_app/_staff/home'
+    | '/_app/hq/check-in'
+    | '/_app/hq/locations'
     | '/_app/hq/shipments'
     | '/_app/ops/'
   fileRoutesById: FileRoutesById
@@ -297,6 +321,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStaffHomeRouteImport
       parentRoute: typeof AppStaffRoute
     }
+    '/_app/hq/check-in': {
+      id: '/_app/hq/check-in'
+      path: '/check-in'
+      fullPath: '/hq/check-in'
+      preLoaderRoute: typeof AppHqCheckInRouteImport
+      parentRoute: typeof AppHqRoute
+    }
+    '/_app/hq/locations': {
+      id: '/_app/hq/locations'
+      path: '/locations'
+      fullPath: '/hq/locations'
+      preLoaderRoute: typeof AppHqLocationsRouteImport
+      parentRoute: typeof AppHqRoute
+    }
     '/_app/hq/shipments': {
       id: '/_app/hq/shipments'
       path: '/shipments'
@@ -333,10 +371,14 @@ const AppStaffRouteWithChildren = AppStaffRoute._addFileChildren(
 )
 
 interface AppHqRouteChildren {
+  AppHqCheckInRoute: typeof AppHqCheckInRoute
+  AppHqLocationsRoute: typeof AppHqLocationsRoute
   AppHqShipmentsRoute: typeof AppHqShipmentsRoute
 }
 
 const AppHqRouteChildren: AppHqRouteChildren = {
+  AppHqCheckInRoute: AppHqCheckInRoute,
+  AppHqLocationsRoute: AppHqLocationsRoute,
   AppHqShipmentsRoute: AppHqShipmentsRoute,
 }
 

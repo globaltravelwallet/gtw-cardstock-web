@@ -65,3 +65,27 @@ export const useReceiveBatch = () =>
       ),
     [['me-summary'], ['my-batches'], ['my-batch']]
   );
+
+// ---- HQ (ops can read)
+export const useShipments = (status?: 'IN_TRANSIT' | 'IN_COUNTRY') =>
+  useQuery({
+    queryKey: ['shipments', status ?? 'all'],
+    queryFn: () => call<T.ShipmentView[]>(api.get('/shipments', { params: status ? { status } : {} })),
+  });
+
+export const useShipment = (shipmentNumber?: string) =>
+  useQuery({
+    queryKey: ['shipment', shipmentNumber],
+    queryFn: () => call<T.ShipmentDetailView>(api.get(`/shipments/${enc(shipmentNumber!)}`)),
+    enabled: !!shipmentNumber,
+    retry: false,
+  });
+
+export const useMarkInCountry = () =>
+  useAction(
+    (shipmentNumber: string) => call<T.ShipmentDetailView>(api.post(`/shipments/${enc(shipmentNumber)}/in-country`)),
+    [['shipments'], ['shipment'], ['ops-overview']]
+  );
+
+export const useLocationsOverview = () =>
+  useQuery({ queryKey: ['locations-overview'], queryFn: () => call<T.LocationOverviewRow[]>(api.get('/locations/overview')) });
