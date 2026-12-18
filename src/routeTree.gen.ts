@@ -26,6 +26,10 @@ import { Route as AppHqCheckInRouteImport } from './routes/_app/hq/check-in'
 import { Route as AppHqLocationsRouteImport } from './routes/_app/hq/locations'
 import { Route as AppHqShipmentsRouteImport } from './routes/_app/hq/shipments'
 import { Route as AppOpsIndexRouteImport } from './routes/_app/ops/index'
+import { Route as AppOpsAlertsRouteImport } from './routes/_app/ops/alerts'
+import { Route as AppOpsBatchesRouteImport } from './routes/_app/ops/batches'
+import { Route as AppOpsLocationsRouteImport } from './routes/_app/ops/locations'
+import { Route as AppOpsUsersRouteImport } from './routes/_app/ops/users'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -110,6 +114,26 @@ const AppOpsIndexRoute = AppOpsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppOpsRoute,
 } as any)
+const AppOpsAlertsRoute = AppOpsAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => AppOpsRoute,
+} as any)
+const AppOpsBatchesRoute = AppOpsBatchesRouteImport.update({
+  id: '/batches',
+  path: '/batches',
+  getParentRoute: () => AppOpsRoute,
+} as any)
+const AppOpsLocationsRoute = AppOpsLocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => AppOpsRoute,
+} as any)
+const AppOpsUsersRoute = AppOpsUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AppOpsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -126,6 +150,10 @@ export interface FileRoutesByFullPath {
   '/hq/check-in': typeof AppHqCheckInRoute
   '/hq/locations': typeof AppHqLocationsRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
+  '/ops/alerts': typeof AppOpsAlertsRoute
+  '/ops/batches': typeof AppOpsBatchesRoute
+  '/ops/locations': typeof AppOpsLocationsRoute
+  '/ops/users': typeof AppOpsUsersRoute
   '/ops/': typeof AppOpsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -142,6 +170,10 @@ export interface FileRoutesByTo {
   '/hq/check-in': typeof AppHqCheckInRoute
   '/hq/locations': typeof AppHqLocationsRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
+  '/ops/alerts': typeof AppOpsAlertsRoute
+  '/ops/batches': typeof AppOpsBatchesRoute
+  '/ops/locations': typeof AppOpsLocationsRoute
+  '/ops/users': typeof AppOpsUsersRoute
   '/ops': typeof AppOpsIndexRoute
 }
 export interface FileRoutesById {
@@ -162,6 +194,10 @@ export interface FileRoutesById {
   '/_app/hq/check-in': typeof AppHqCheckInRoute
   '/_app/hq/locations': typeof AppHqLocationsRoute
   '/_app/hq/shipments': typeof AppHqShipmentsRoute
+  '/_app/ops/alerts': typeof AppOpsAlertsRoute
+  '/_app/ops/batches': typeof AppOpsBatchesRoute
+  '/_app/ops/locations': typeof AppOpsLocationsRoute
+  '/_app/ops/users': typeof AppOpsUsersRoute
   '/_app/ops/': typeof AppOpsIndexRoute
 }
 export interface FileRouteTypes {
@@ -181,6 +217,10 @@ export interface FileRouteTypes {
     | '/hq/check-in'
     | '/hq/locations'
     | '/hq/shipments'
+    | '/ops/alerts'
+    | '/ops/batches'
+    | '/ops/locations'
+    | '/ops/users'
     | '/ops/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -197,6 +237,10 @@ export interface FileRouteTypes {
     | '/hq/check-in'
     | '/hq/locations'
     | '/hq/shipments'
+    | '/ops/alerts'
+    | '/ops/batches'
+    | '/ops/locations'
+    | '/ops/users'
     | '/ops'
   id:
     | '__root__'
@@ -216,6 +260,10 @@ export interface FileRouteTypes {
     | '/_app/hq/check-in'
     | '/_app/hq/locations'
     | '/_app/hq/shipments'
+    | '/_app/ops/alerts'
+    | '/_app/ops/batches'
+    | '/_app/ops/locations'
+    | '/_app/ops/users'
     | '/_app/ops/'
   fileRoutesById: FileRoutesById
 }
@@ -349,6 +397,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOpsIndexRouteImport
       parentRoute: typeof AppOpsRoute
     }
+    '/_app/ops/alerts': {
+      id: '/_app/ops/alerts'
+      path: '/alerts'
+      fullPath: '/ops/alerts'
+      preLoaderRoute: typeof AppOpsAlertsRouteImport
+      parentRoute: typeof AppOpsRoute
+    }
+    '/_app/ops/batches': {
+      id: '/_app/ops/batches'
+      path: '/batches'
+      fullPath: '/ops/batches'
+      preLoaderRoute: typeof AppOpsBatchesRouteImport
+      parentRoute: typeof AppOpsRoute
+    }
+    '/_app/ops/locations': {
+      id: '/_app/ops/locations'
+      path: '/locations'
+      fullPath: '/ops/locations'
+      preLoaderRoute: typeof AppOpsLocationsRouteImport
+      parentRoute: typeof AppOpsRoute
+    }
+    '/_app/ops/users': {
+      id: '/_app/ops/users'
+      path: '/users'
+      fullPath: '/ops/users'
+      preLoaderRoute: typeof AppOpsUsersRouteImport
+      parentRoute: typeof AppOpsRoute
+    }
   }
 }
 
@@ -385,10 +461,18 @@ const AppHqRouteChildren: AppHqRouteChildren = {
 const AppHqRouteWithChildren = AppHqRoute._addFileChildren(AppHqRouteChildren)
 
 interface AppOpsRouteChildren {
+  AppOpsAlertsRoute: typeof AppOpsAlertsRoute
+  AppOpsBatchesRoute: typeof AppOpsBatchesRoute
+  AppOpsLocationsRoute: typeof AppOpsLocationsRoute
+  AppOpsUsersRoute: typeof AppOpsUsersRoute
   AppOpsIndexRoute: typeof AppOpsIndexRoute
 }
 
 const AppOpsRouteChildren: AppOpsRouteChildren = {
+  AppOpsAlertsRoute: AppOpsAlertsRoute,
+  AppOpsBatchesRoute: AppOpsBatchesRoute,
+  AppOpsLocationsRoute: AppOpsLocationsRoute,
+  AppOpsUsersRoute: AppOpsUsersRoute,
   AppOpsIndexRoute: AppOpsIndexRoute,
 }
 

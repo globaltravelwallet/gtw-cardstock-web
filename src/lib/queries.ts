@@ -89,3 +89,49 @@ export const useMarkInCountry = () =>
 
 export const useLocationsOverview = () =>
   useQuery({ queryKey: ['locations-overview'], queryFn: () => call<T.LocationOverviewRow[]>(api.get('/locations/overview')) });
+
+// ---- ops: overview, locations, users
+export const useOpsOverview = () =>
+  useQuery({ queryKey: ['ops-overview'], queryFn: () => call<T.OpsOverview>(api.get('/overview')) });
+
+export const useLocations = () => useQuery({ queryKey: ['locations'], queryFn: () => call<T.LocationView[]>(api.get('/locations')) });
+
+const locationKeys = [['locations'], ['locations-overview'], ['ops-overview']];
+
+export const useCreateLocation = () =>
+  useAction(
+    (b: { code: string; name: string; type: T.LocationType; city?: string }) => call<T.LocationView>(api.post('/locations', b)),
+    locationKeys
+  );
+
+export const useUpdateLocation = () =>
+  useAction(
+    ({ id, ...b }: { id: number; name?: string; type?: T.LocationType; city?: string; active?: boolean }) =>
+      call<T.LocationView>(api.patch(`/locations/${id}`, b)),
+    locationKeys
+  );
+
+export const useSetThreshold = () =>
+  useAction(
+    ({ id, ...b }: { id: number; minStock: number; reorderQuantity: number }) =>
+      call<T.LocationView>(api.put(`/locations/${id}/threshold`, b)),
+    locationKeys
+  );
+
+export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => call<T.PublicPortalUser[]>(api.get('/users')) });
+
+export const useInviteUser = () =>
+  useAction(
+    (b: { email: string; name: string; phone?: string; role: T.Role; locationId?: number }) =>
+      call<T.PublicPortalUser>(api.post('/users', b)),
+    [['users']]
+  );
+
+export const useUpdateUser = () =>
+  useAction(
+    ({ id, ...b }: { id: number; name?: string; phone?: string; role?: T.Role; locationId?: number | null; active?: boolean }) =>
+      call<T.PublicPortalUser>(api.patch(`/users/${id}`, b)),
+    [['users']]
+  );
+
+export const useResendInvite = () => useAction((id: number) => call<null>(api.post(`/users/${id}/resend-invite`)), [['users']]);
