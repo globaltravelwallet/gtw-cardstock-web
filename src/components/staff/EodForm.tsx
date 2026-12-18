@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Fields';
+import { formatDateTime } from '@/lib/format';
 import type { EodView } from '@/lib/types';
 
 const digits = (v: string) => v.replace(/\D/g, '');
@@ -32,7 +33,9 @@ export function EodForm({
         inputMode="numeric"
         value={closing}
         onChange={e => setClosing(digits(e.target.value))}
-        hint="Count every unsold GTW card at your location."
+        hint={initial
+          ? `Correct the count as of ${formatDateTime(initial.submittedAt)}. Later receipts are added automatically.`
+          : 'Count every unsold GTW card at your location.'}
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <TextField label="Cards issued today" optional inputMode="numeric" value={issued} onChange={e => setIssued(digits(e.target.value))} />

@@ -8,11 +8,12 @@ import { ErrorState, Spinner } from '@/components/ui/Feedback';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/Toast';
 import { draftFromAlerts, useCreateOrder, useLocations } from '@/lib/queries';
+import { selectedAlertIds } from '@/lib/stock';
 import { num } from '@/lib/format';
 
 export const Route = createFileRoute('/_app/ops/new-order')({
   validateSearch: (s: Record<string, unknown>): { alertIds?: string } => ({
-    alertIds: typeof s.alertIds === 'string' && /^\d+(,\d+)*$/.test(s.alertIds) ? s.alertIds : undefined,
+    alertIds: /^\d+(,\d+)*$/.test(String(s.alertIds)) ? String(s.alertIds) : undefined,
   }),
   component: NewOrderPage,
 });
@@ -30,32 +31,52 @@ function NewOrderPage() {
   const create = useCreateOrder();
   const [rows, setRows] = useState<Row[]>([{ locationId: '', quantity: '' }]);
   const [notes, setNotes] = useState('');
-  const [alertIds, setAlertIds] = useState<number[]>([]);
+  const [alertsByLocation, setAlertsByLocation] = useState<Record<number, number[]>>({});
   const [draftError, setDraftError] = useState<unknown>(null);
   const [loadingDraft, setLoadingDraft] = useState(!!alertParam);
 
   useEffect(() => {
+    let cancelled = false;
+    setNotes('');
+    setAlertsByLocation({});
+    setRows([{ locationId: '', quantity: '' }]);
+    setDraftError(null);
+    setLoadingDraft(!!alertParam);
     if (!alertParam) return;
     draftFromAlerts(alertParam.split(',').map(Number))
       .then(draft => {
-        setAlertIds(draft.alertIds);
+        if (cancelled) return;
+        if (!draft.alertsByLocation) throw new Error('Update the card stock API before ordering from alerts.');
+        setAlertsByLocation(draft.alertsByLocation);
         if (draft.allocations.length) {
           setRows(draft.allocations.map(a => ({ locationId: String(a.locationId), quantity: String(a.quantity) })));
         }
       })
-      .catch(setDraftError)
-      .finally(() => setLoadingDraft(false));
+      .catch(error => {
+        if (!cancelled) setDraftError(error);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDraft(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [alertParam]);
 
   const stockLocations = (locations.data ?? []).filter(l => l.active && l.type !== 'HQ');
   const chosen = rows.map(r => r.locationId).filter(Boolean);
+  const alertIds = selectedAlertIds(chosen, alertsByLocation);
   const duplicate = new Set(chosen).size !== chosen.length;
-  const valid = rows.length > 0 && !duplicate && rows.every(r => r.locationId && Number(r.quantity) >= 1);
+  const valid =
+    (!alertParam || alertIds.length > 0) &&
+    rows.length > 0 && rows.length <= 99 && !duplicate &&
+    rows.every(r => stockLocations.some(l => String(l.id) === r.locationId) && Number(r.quantity) >= 1 && Number(r.quantity) <= 10000);
   const total = rows.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
   const setRow = (i: number, patch: Partial<Row>) => setRows(rs => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (!valid || create.isPending) return;
     create.mutate(
       {
         allocations: rows.map(r => ({ locationId: Number(r.locationId), quantity: Number(r.quantity) })),
@@ -72,6 +93,7 @@ function NewOrderPage() {
     );
   };
 
+  if (draftError) return <ErrorState error={draftError} />;
   if (locations.isPending || loadingDraft) return <Spinner />;
   if (locations.isError) return <ErrorState error={locations.error} onRetry={() => locations.refetch()} />;
 
@@ -81,7 +103,9 @@ function NewOrderPage() {
         title="New order"
         subtitle={alertIds.length ? `Prefilled from ${alertIds.length} low-stock alert(s). Adjust before saving.` : 'One batch per destination. SecureID packs and labels each batch for its location.'}
       />
-      {draftError ? <ErrorState error={draftError} /> : null}
+      {alertParam && !alertIds.length && (
+        <p className="mb-4 text-sm text-v2-error-red">Keep a selected alert destination or start a manual order.</p>
+      )}
       <Card className="max-w-3xl">
         <form onSubmit={submit} className="space-y-5">
           {rows.map((row, i) => (

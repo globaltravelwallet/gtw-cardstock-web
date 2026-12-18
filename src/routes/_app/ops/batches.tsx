@@ -8,7 +8,8 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Pagination } from '@/components/ui/Pagination';
 import { Badge, StatusPill } from '@/components/ui/StatusPill';
 import { useToast } from '@/components/ui/Toast';
-import { useBatches, useImportCards, useResolveDiscrepancy, useUpdateBatch } from '@/lib/queries';
+import { awaitingHq, containsCardNumber } from '@/lib/stock';
+import { useApproveEarlyReceipt, useBatches, useImportCards, useResolveDiscrepancy, useUpdateBatch } from '@/lib/queries';
 import { formatDateTime, num, STATUS_LABEL } from '@/lib/format';
 import type { BatchStatus, BatchView } from '@/lib/types';
 
@@ -68,7 +69,7 @@ function BatchesPage() {
 
 function BatchRow({ batch: b }: { batch: BatchView }) {
   const toast = useToast();
-  const [panel, setPanel] = useState<'none' | 'resolve' | 'edit' | 'cards'>('none');
+  const [panel, setPanel] = useState<'none' | 'resolve' | 'edit' | 'cards' | 'approve'>('none');
   const openDiscrepancy = b.receivedQuantity !== null && b.receivedQuantity !== b.quantity && !b.discrepancyResolvedAt;
 
   return (
@@ -86,6 +87,12 @@ function BatchRow({ batch: b }: { batch: BatchView }) {
           {b.discrepancyResolution && <p className="text-xs text-v2-success-green mt-1">Resolved: {b.discrepancyResolution}</p>}
         </div>
         <div className="flex flex-wrap gap-2 items-center">
+          {b.status === 'IN_TRANSIT' && b.earlyReceiptApproved && <Badge tone="warning">Early receipt approved</Badge>}
+          {awaitingHq(b) && (
+            <Button variant="secondary" onClick={() => setPanel(panel === 'approve' ? 'none' : 'approve')}>
+              Allow early receipt
+            </Button>
+          )}
           {b.inCountrySkipped && <Badge tone="warning">HQ skipped</Badge>}
           {openDiscrepancy && <Badge tone="danger">Discrepancy</Badge>}
           <StatusPill status={b.status} />
@@ -104,6 +111,7 @@ function BatchRow({ batch: b }: { batch: BatchView }) {
           </Button>
         </div>
       </div>
+      {panel === 'approve' && awaitingHq(b) && <ApprovalPanel batch={b} onDone={() => setPanel('none')} toast={toast} />}
       {panel === 'resolve' && <ResolvePanel batch={b} onDone={() => setPanel('none')} toast={toast} />}
       {panel === 'edit' && <EditPanel batch={b} onDone={() => setPanel('none')} toast={toast} />}
       {panel === 'cards' && <CardsPanel batch={b} onDone={() => setPanel('none')} toast={toast} />}
@@ -112,6 +120,40 @@ function BatchRow({ batch: b }: { batch: BatchView }) {
 }
 
 type ToastFn = ReturnType<typeof useToast>;
+
+function ApprovalPanel({ batch, onDone, toast }: { batch: BatchView; onDone: () => void; toast: ToastFn }) {
+  const approve = useApproveEarlyReceipt();
+  const [reason, setReason] = useState('');
+  return (
+    <div className="mt-3 space-y-3">
+      <TextField
+        label={`Why can ${batch.location?.name} receive ${batch.batchNumber} before HQ check-in?`}
+        hint="This exception applies only to this batch. The destination must still confirm the quantity."
+        value={reason}
+        maxLength={500}
+        onChange={e => setReason(e.target.value)}
+      />
+      <Button
+        loading={approve.isPending}
+        disabled={reason.trim().length < 3}
+        onClick={() =>
+          approve.mutate(
+            { id: batch.id, reason: reason.trim() },
+            {
+              onSuccess: () => {
+                toast({ tone: 'success', title: `Early receipt approved for ${batch.batchNumber}` });
+                onDone();
+              },
+              onError: error => toast({ tone: 'error', title: 'Not approved', message: error.message }),
+            }
+          )
+        }
+      >
+        Approve exception
+      </Button>
+    </div>
+  );
+}
 
 function ResolvePanel({ batch, onDone, toast }: { batch: BatchView; onDone: () => void; toast: ToastFn }) {
   const resolve = useResolveDiscrepancy();
@@ -173,7 +215,15 @@ function CardsPanel({ batch, onDone, toast }: { batch: BatchView; onDone: () => 
   const importCards = useImportCards();
   const [csv, setCsv] = useState('');
   const [currency, setCurrency] = useState('USD');
-  const onFile = async (e: ChangeEvent<HTMLInputElement>) => setCsv((await e.target.files?.[0]?.text()) ?? '');
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    setCsv('');
+    const value = (await e.target.files?.[0]?.text()) ?? '';
+    if (containsCardNumber(value)) {
+      toast({ tone: 'error', title: 'Check the serial list', message: 'Remove full card numbers before uploading.' });
+      return;
+    }
+    setCsv(value);
+  };
   return (
     <div className="mt-3 flex flex-col sm:flex-row gap-3 sm:items-end">
       <label className="flex-1 block border border-dashed border-v2-border-300 rounded-xl px-4 py-3 text-sm cursor-pointer">

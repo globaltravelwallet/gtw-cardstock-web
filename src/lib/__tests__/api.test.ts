@@ -33,6 +33,18 @@ describe('call', () => {
   it('unwraps data', async () => {
     await expect(call(Promise.resolve({ data: { data: 42 } }))).resolves.toBe(42);
   });
+  it('discards late responses from a previous account without signing the new user out', async () => {
+    const late = call(Promise.reject(axiosError(401, {})));
+    const old = call(Promise.resolve({ data: { data: 'old data' } }));
+    saveSession({
+      token: 'new',
+      deviceToken: 'd',
+      user: { id: 2, email: 'ops@example.com', name: 'B', phone: null, role: 'GTW_OPS', locationId: null, active: true, invitePending: false, lastLoginAt: null },
+    });
+    await expect(late).rejects.toBeInstanceOf(ApiError);
+    await expect(old).rejects.toBeInstanceOf(ApiError);
+    expect(getSession()?.token).toBe('new');
+  });
   it('signs out and notifies on 401', async () => {
     saveSession({
       token: 't',

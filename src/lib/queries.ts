@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { accountKey } from './session';
 import { api, call } from './api';
 import type * as T from './types';
 
@@ -24,25 +25,25 @@ export const forgotPassword = (body: { email: string }) => call<null>(api.post('
 const enc = encodeURIComponent;
 
 export const useMeSummary = () =>
-  useQuery({ queryKey: ['me-summary'], queryFn: () => call<T.MeSummary>(api.get('/me/summary')) });
+  useQuery({ queryKey: ['me-summary', accountKey()], queryFn: () => call<T.MeSummary>(api.get('/me/summary')) });
 
 export const useEodHistory = (page: number) =>
   useQuery({
-    queryKey: ['eod', page],
+    queryKey: ['eod', page, accountKey()],
     queryFn: () => call<T.Paged<T.EodView>>(api.get('/eod-reports', { params: { page } })),
     placeholderData: keepPreviousData,
   });
 
 export const useMyBatches = (page: number) =>
   useQuery({
-    queryKey: ['my-batches', page],
+    queryKey: ['my-batches', page, accountKey()],
     queryFn: () => call<T.Paged<T.BatchView>>(api.get('/my/batches', { params: { page } })),
     placeholderData: keepPreviousData,
   });
 
 export const useMyBatch = (batchNumber?: string) =>
   useQuery({
-    queryKey: ['my-batch', batchNumber],
+    queryKey: ['my-batch', batchNumber, accountKey()],
     queryFn: () => call<T.BatchView>(api.get(`/my/batches/${enc(batchNumber!)}`)),
     enabled: !!batchNumber,
     retry: false,
@@ -69,13 +70,13 @@ export const useReceiveBatch = () =>
 // ---- HQ (ops can read)
 export const useShipments = (status?: 'IN_TRANSIT' | 'IN_COUNTRY') =>
   useQuery({
-    queryKey: ['shipments', status ?? 'all'],
+    queryKey: ['shipments', status ?? 'all', accountKey()],
     queryFn: () => call<T.ShipmentView[]>(api.get('/shipments', { params: status ? { status } : {} })),
   });
 
 export const useShipment = (shipmentNumber?: string) =>
   useQuery({
-    queryKey: ['shipment', shipmentNumber],
+    queryKey: ['shipment', shipmentNumber, accountKey()],
     queryFn: () => call<T.ShipmentDetailView>(api.get(`/shipments/${enc(shipmentNumber!)}`)),
     enabled: !!shipmentNumber,
     retry: false,
@@ -88,13 +89,13 @@ export const useMarkInCountry = () =>
   );
 
 export const useLocationsOverview = () =>
-  useQuery({ queryKey: ['locations-overview'], queryFn: () => call<T.LocationOverviewRow[]>(api.get('/locations/overview')) });
+  useQuery({ queryKey: ['locations-overview', accountKey()], queryFn: () => call<T.LocationOverviewRow[]>(api.get('/locations/overview')) });
 
 // ---- ops: overview, locations, users
 export const useOpsOverview = () =>
-  useQuery({ queryKey: ['ops-overview'], queryFn: () => call<T.OpsOverview>(api.get('/overview')) });
+  useQuery({ queryKey: ['ops-overview', accountKey()], queryFn: () => call<T.OpsOverview>(api.get('/overview')) });
 
-export const useLocations = () => useQuery({ queryKey: ['locations'], queryFn: () => call<T.LocationView[]>(api.get('/locations')) });
+export const useLocations = () => useQuery({ queryKey: ['locations', accountKey()], queryFn: () => call<T.LocationView[]>(api.get('/locations')) });
 
 const locationKeys = [['locations'], ['locations-overview'], ['ops-overview']];
 
@@ -118,7 +119,7 @@ export const useSetThreshold = () =>
     locationKeys
   );
 
-export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => call<T.PublicPortalUser[]>(api.get('/users')) });
+export const useUsers = () => useQuery({ queryKey: ['users', accountKey()], queryFn: () => call<T.PublicPortalUser[]>(api.get('/users')) });
 
 export const useInviteUser = () =>
   useAction(
@@ -139,7 +140,7 @@ export const useResendInvite = () => useAction((id: number) => call<null>(api.po
 // ---- ops: orders, shipments, batches
 export const useOrders = (page: number) =>
   useQuery({
-    queryKey: ['orders', page],
+    queryKey: ['orders', page, accountKey()],
     queryFn: () => call<T.Paged<T.OrderView>>(api.get('/orders', { params: { page } })),
     placeholderData: keepPreviousData,
   });
@@ -163,7 +164,7 @@ export interface BatchFilter {
 
 export const useBatches = (f: BatchFilter) =>
   useQuery({
-    queryKey: ['batches', f],
+    queryKey: ['batches', f, accountKey()],
     queryFn: () =>
       call<T.Paged<T.BatchView>>(
         api.get('/batches', {
@@ -197,7 +198,14 @@ export const useImportShipments = () =>
 export const useUpdateBatch = () =>
   useAction(
     ({ id, ...b }: { id: number; quantity?: number; locationId?: number }) => call<T.BatchView>(api.patch(`/batches/${id}`, b)),
-    [['batches'], ['orders']]
+    [['batches'], ['orders'], ...locationKeys]
+  );
+
+export const useApproveEarlyReceipt = () =>
+  useAction(
+    ({ id, reason }: { id: number; reason: string }) =>
+      call<T.BatchView>(api.post(`/batches/${id}/approve-early-receipt`, { reason })),
+    [['batches'], ['orders'], ['shipment']]
   );
 
 export const useResolveDiscrepancy = () =>
@@ -216,7 +224,7 @@ export const useImportCards = () =>
 
 export const useAlerts = (f: { status?: T.AlertStatus; type?: T.AlertType; page?: number }) =>
   useQuery({
-    queryKey: ['alerts', f],
+    queryKey: ['alerts', f, accountKey()],
     queryFn: () => call<T.Paged<T.AlertView>>(api.get('/alerts', { params: f })),
     placeholderData: keepPreviousData,
   });

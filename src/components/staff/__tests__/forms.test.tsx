@@ -12,6 +12,7 @@ const batch: BatchView = {
   quantity: 100,
   status: 'IN_COUNTRY',
   inCountrySkipped: false,
+  earlyReceiptApproved: false,
   receivedQuantity: null,
   receivedAt: null,
   discrepancyNote: null,
@@ -53,6 +54,7 @@ describe('EodForm', () => {
   it('prefills and updates today’s count', async () => {
     const onSubmit = vi.fn();
     render(<EodForm initial={{ reportDate: '2026-12-21', closingCount: 80, issuedToday: 5, damaged: null, submittedAt: '2026-12-21T18:00:00Z' }} onSubmit={onSubmit} />);
+    expect(screen.getByText(/Later receipts are added automatically/)).toBeInTheDocument();
     expect(screen.getByLabelText('Cards in stock at close of business')).toHaveValue('80');
     await userEvent.click(screen.getByRole('button', { name: 'Update count' }));
     expect(onSubmit).toHaveBeenCalledWith({ closingCount: 80, issuedToday: 5, damaged: undefined });

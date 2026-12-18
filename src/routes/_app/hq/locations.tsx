@@ -31,6 +31,7 @@ function LocationsOverviewPage() {
                 <th className="px-4 py-3 font-medium">Location</th>
                 <th className="px-4 py-3 font-medium text-right">On hand</th>
                 <th className="px-4 py-3 font-medium text-right">On the way</th>
+                <th className="px-4 py-3 font-medium text-right">Issued in 7 days</th>
                 <th className="px-4 py-3 font-medium text-right">Minimum</th>
                 <th className="px-4 py-3 font-medium">Last count</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -47,6 +48,10 @@ function LocationsOverviewPage() {
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">{num(r.position)}</td>
                   <td className="px-4 py-3 text-right">{num(r.pipeline)}</td>
+                  <td className="px-4 py-3 text-right">
+                    {r.issuedLast7Days == null ? '—' : num(r.issuedLast7Days)}
+                    <p className="text-xs text-v2-text-subtitle">{r.daysReported ?? 0} of 7 days reported</p>
+                  </td>
                   <td className="px-4 py-3 text-right">{r.minStock === null ? '—' : num(r.minStock)}</td>
                   <td className="px-4 py-3">{formatDate(r.latestReportDate)}</td>
                   <td className="px-4 py-3 space-x-1">

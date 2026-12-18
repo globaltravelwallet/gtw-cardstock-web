@@ -53,6 +53,7 @@ export interface BatchView {
   quantity: number;
   status: BatchStatus;
   inCountrySkipped: boolean;
+  earlyReceiptApproved: boolean;
   receivedQuantity: number | null;
   receivedAt: string | null;
   discrepancyNote: string | null;
@@ -92,6 +93,7 @@ export interface OrderView {
 
 export interface OrderDraft {
   alertIds: number[];
+  alertsByLocation: Record<number, number[]>;
   allocations: { locationId: number; locationName: string; quantity: number }[];
 }
 
@@ -131,6 +133,8 @@ export interface LocationOverviewRow {
   city: string | null;
   position: number;
   pipeline: number;
+  issuedLast7Days: number | null;
+  daysReported: number;
   latestReportDate: string | null;
   reportedToday: boolean;
   minStock: number | null;

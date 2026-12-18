@@ -8,6 +8,7 @@ import { ErrorState, Spinner } from '@/components/ui/Feedback';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { useToast } from '@/components/ui/Toast';
+import { awaitingHq } from '@/lib/stock';
 import { ReceiveForm } from '@/components/staff/ReceiveForm';
 import { useMyBatch, useReceiveBatch } from '@/lib/queries';
 import { formatDateTime, num } from '@/lib/format';
@@ -74,6 +75,11 @@ function ConfirmPage() {
               </div>
             ) : batch.data.status === 'ORDERED' ? (
               <p className="text-sm text-v2-text-subtitle">This batch has not been dispatched yet. Check the number on the label.</p>
+            ) : awaitingHq(batch.data) ? (
+              <div className="space-y-3">
+                <p className="text-sm">Waiting for Head Office to check in this shipment. If the batch is already here, contact GTW operations.</p>
+                <Button variant="secondary" onClick={() => batch.refetch()}>Refresh status</Button>
+              </div>
             ) : (
               <ReceiveForm
                 key={batch.data.id}

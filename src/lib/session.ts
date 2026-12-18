@@ -1,4 +1,8 @@
+import { QueryClient } from '@tanstack/react-query';
 import type { PublicPortalUser, Session } from './types';
+
+// The router lives across logins. Drop all queries and mutations at every session boundary.
+export const queryClient = new QueryClient();
 
 const SESSION_KEY = 'cardstock.session';
 const DEVICE_KEY = 'cardstock.device';
@@ -29,6 +33,7 @@ export function getSession(): StoredSession | null {
 }
 
 export function saveSession(s: Session): void {
+  queryClient.clear();
   const stored: StoredSession = { token: s.token, user: s.user, expiresAt: Date.now() + SESSION_MS };
   localStorage.setItem(SESSION_KEY, JSON.stringify(stored));
   localStorage.setItem(DEVICE_KEY, s.deviceToken);
@@ -36,9 +41,25 @@ export function saveSession(s: Session): void {
 
 /** Signs out. The device token stays so this browser can skip the OTP next time. */
 export function clearSession(): void {
+  queryClient.clear();
+  sessionStorage.removeItem(CHALLENGE_KEY);
   localStorage.removeItem(SESSION_KEY);
 }
 
 export function getDeviceToken(): string | undefined {
   return localStorage.getItem(DEVICE_KEY) ?? undefined;
+}
+
+export function accountKey() {
+  const user = getSession()?.user;
+  return user ? [user.id, user.role, user.locationId] : null;
+}
+
+export function watchOtherTabs() {
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || (event.key !== SESSION_KEY && event.key !== null)) return;
+    queryClient.clear();
+    // Drop any unsaved forms belonging to the previous user as well.
+    window.location.reload();
+  });
 }
