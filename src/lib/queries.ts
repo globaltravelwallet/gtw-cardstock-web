@@ -19,3 +19,49 @@ export const login = (body: { email: string; password: string; deviceToken?: str
 export const verifyOtp = (body: { challenge: string; code: string }) => call<T.Session>(api.post('/auth/verify-otp', body));
 export const setPassword = (body: { token: string; password: string }) => call<null>(api.post('/auth/set-password', body));
 export const forgotPassword = (body: { email: string }) => call<null>(api.post('/auth/forgot-password', body));
+
+// ---- location staff
+const enc = encodeURIComponent;
+
+export const useMeSummary = () =>
+  useQuery({ queryKey: ['me-summary'], queryFn: () => call<T.MeSummary>(api.get('/me/summary')) });
+
+export const useEodHistory = (page: number) =>
+  useQuery({
+    queryKey: ['eod', page],
+    queryFn: () => call<T.Paged<T.EodView>>(api.get('/eod-reports', { params: { page } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const useMyBatches = (page: number) =>
+  useQuery({
+    queryKey: ['my-batches', page],
+    queryFn: () => call<T.Paged<T.BatchView>>(api.get('/my/batches', { params: { page } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const useMyBatch = (batchNumber?: string) =>
+  useQuery({
+    queryKey: ['my-batch', batchNumber],
+    queryFn: () => call<T.BatchView>(api.get(`/my/batches/${enc(batchNumber!)}`)),
+    enabled: !!batchNumber,
+    retry: false,
+  });
+
+export const useSubmitEod = () =>
+  useAction(
+    (b: { closingCount: number; issuedToday?: number; damaged?: number }) => call<T.EodView>(api.put('/eod-reports/today', b)),
+    [['me-summary'], ['eod']]
+  );
+
+export const useReceiveBatch = () =>
+  useAction(
+    (v: { batchNumber: string; receivedQuantity: number; discrepancyNote?: string }) =>
+      call<T.BatchView>(
+        api.post(`/my/batches/${enc(v.batchNumber)}/receive`, {
+          receivedQuantity: v.receivedQuantity,
+          discrepancyNote: v.discrepancyNote,
+        })
+      ),
+    [['me-summary'], ['my-batches'], ['my-batch']]
+  );

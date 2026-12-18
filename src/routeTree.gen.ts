@@ -18,6 +18,9 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AppStaffRouteImport } from './routes/_app/_staff'
 import { Route as AppHqRouteImport } from './routes/_app/hq'
 import { Route as AppOpsRouteImport } from './routes/_app/ops'
+import { Route as AppStaffConfirmRouteImport } from './routes/_app/_staff/confirm'
+import { Route as AppStaffEodRouteImport } from './routes/_app/_staff/eod'
+import { Route as AppStaffHistoryRouteImport } from './routes/_app/_staff/history'
 import { Route as AppStaffHomeRouteImport } from './routes/_app/_staff/home'
 import { Route as AppHqShipmentsRouteImport } from './routes/_app/hq/shipments'
 import { Route as AppOpsIndexRouteImport } from './routes/_app/ops/index'
@@ -65,6 +68,21 @@ const AppOpsRoute = AppOpsRouteImport.update({
   path: '/ops',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStaffConfirmRoute = AppStaffConfirmRouteImport.update({
+  id: '/confirm',
+  path: '/confirm',
+  getParentRoute: () => AppStaffRoute,
+} as any)
+const AppStaffEodRoute = AppStaffEodRouteImport.update({
+  id: '/eod',
+  path: '/eod',
+  getParentRoute: () => AppStaffRoute,
+} as any)
+const AppStaffHistoryRoute = AppStaffHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AppStaffRoute,
+} as any)
 const AppStaffHomeRoute = AppStaffHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -89,6 +107,9 @@ export interface FileRoutesByFullPath {
   '/verify': typeof VerifyRoute
   '/hq': typeof AppHqRouteWithChildren
   '/ops': typeof AppOpsRouteWithChildren
+  '/confirm': typeof AppStaffConfirmRoute
+  '/eod': typeof AppStaffEodRoute
+  '/history': typeof AppStaffHistoryRoute
   '/home': typeof AppStaffHomeRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
   '/ops/': typeof AppOpsIndexRoute
@@ -100,6 +121,9 @@ export interface FileRoutesByTo {
   '/set-password': typeof SetPasswordRoute
   '/verify': typeof VerifyRoute
   '/hq': typeof AppHqRouteWithChildren
+  '/confirm': typeof AppStaffConfirmRoute
+  '/eod': typeof AppStaffEodRoute
+  '/history': typeof AppStaffHistoryRoute
   '/home': typeof AppStaffHomeRoute
   '/hq/shipments': typeof AppHqShipmentsRoute
   '/ops': typeof AppOpsIndexRoute
@@ -115,6 +139,9 @@ export interface FileRoutesById {
   '/_app/_staff': typeof AppStaffRouteWithChildren
   '/_app/hq': typeof AppHqRouteWithChildren
   '/_app/ops': typeof AppOpsRouteWithChildren
+  '/_app/_staff/confirm': typeof AppStaffConfirmRoute
+  '/_app/_staff/eod': typeof AppStaffEodRoute
+  '/_app/_staff/history': typeof AppStaffHistoryRoute
   '/_app/_staff/home': typeof AppStaffHomeRoute
   '/_app/hq/shipments': typeof AppHqShipmentsRoute
   '/_app/ops/': typeof AppOpsIndexRoute
@@ -129,6 +156,9 @@ export interface FileRouteTypes {
     | '/verify'
     | '/hq'
     | '/ops'
+    | '/confirm'
+    | '/eod'
+    | '/history'
     | '/home'
     | '/hq/shipments'
     | '/ops/'
@@ -140,6 +170,9 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/verify'
     | '/hq'
+    | '/confirm'
+    | '/eod'
+    | '/history'
     | '/home'
     | '/hq/shipments'
     | '/ops'
@@ -154,6 +187,9 @@ export interface FileRouteTypes {
     | '/_app/_staff'
     | '/_app/hq'
     | '/_app/ops'
+    | '/_app/_staff/confirm'
+    | '/_app/_staff/eod'
+    | '/_app/_staff/history'
     | '/_app/_staff/home'
     | '/_app/hq/shipments'
     | '/_app/ops/'
@@ -233,6 +269,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOpsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/_staff/confirm': {
+      id: '/_app/_staff/confirm'
+      path: '/confirm'
+      fullPath: '/confirm'
+      preLoaderRoute: typeof AppStaffConfirmRouteImport
+      parentRoute: typeof AppStaffRoute
+    }
+    '/_app/_staff/eod': {
+      id: '/_app/_staff/eod'
+      path: '/eod'
+      fullPath: '/eod'
+      preLoaderRoute: typeof AppStaffEodRouteImport
+      parentRoute: typeof AppStaffRoute
+    }
+    '/_app/_staff/history': {
+      id: '/_app/_staff/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AppStaffHistoryRouteImport
+      parentRoute: typeof AppStaffRoute
+    }
     '/_app/_staff/home': {
       id: '/_app/_staff/home'
       path: '/home'
@@ -258,10 +315,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppStaffRouteChildren {
+  AppStaffConfirmRoute: typeof AppStaffConfirmRoute
+  AppStaffEodRoute: typeof AppStaffEodRoute
+  AppStaffHistoryRoute: typeof AppStaffHistoryRoute
   AppStaffHomeRoute: typeof AppStaffHomeRoute
 }
 
 const AppStaffRouteChildren: AppStaffRouteChildren = {
+  AppStaffConfirmRoute: AppStaffConfirmRoute,
+  AppStaffEodRoute: AppStaffEodRoute,
+  AppStaffHistoryRoute: AppStaffHistoryRoute,
   AppStaffHomeRoute: AppStaffHomeRoute,
 }
 
